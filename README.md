@@ -5,7 +5,9 @@ Runnable, vendor-neutral labs for **[Leapfrog](https://leapfrog.lerias.org)** �
 The book is the *why* and the shape. These labs are where you build. Nine small, real examples — several run with **no API key at all**.
 
 > 📘 **Read the book for free:** https://leapfrog.lerias.org
-> 🧪 **Run the labs:** clone this repo and follow the quick start below.
+> 🧪 **Run the labs:** on Windows, start with **[choose your path](docs/README.md)** —
+> three step-by-step setups, including one for locked company laptops. On Mac or
+> Linux, follow the quick start below.
 
 ## Made openly with AI
 
@@ -53,11 +55,14 @@ Several labs call a language model. You can use a paid provider, **or** run a sm
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
-ollama pull llama3.2
+ollama pull qwen2.5:3b              # no graphics card? use qwen2.5:1.5b
 export LLM_BASE_URL=http://localhost:11434/v1
 export LLM_API_KEY=ollama
-export LLM_MODEL=llama3.2
+export LLM_MODEL=qwen2.5:3b
 ```
+
+**On Windows**, the [setup guides](docs/README.md) do this for you, on your
+graphics card — even on a locked-down company laptop with no admin rights.
 
 To use a hosted provider instead, copy `.env.example` to `.env`, fill it in, and `export` the values (or `set -a; source .env; set +a`).
 
@@ -90,9 +95,15 @@ See [`demos/README.md`](demos/README.md) for where to start.
 
 ## Setting up a lab machine
 
-New to Linux, or on a locked-down Windows PC? Two step-by-step guides:
-- [`docs/setup-virtualbox-ubuntu.md`](docs/setup-virtualbox-ubuntu.md) — a clean Ubuntu VM on Windows
-- [`docs/setup-wsl.md`](docs/setup-wsl.md) — the lighter WSL route when VirtualBox is blocked
+On Windows? Three step-by-step paths — **[choose yours](docs/README.md)**:
+
+| Path | Best for | Admin rights? |
+|---|---|---|
+| [**A. Windows only**](docs/setup-windows.md) | Locked company laptops (runs the invoice demo) | No |
+| [**B. WSL**](docs/setup-wsl.md) | Your own PC — *recommended*, runs everything | Once |
+| [**C. VirtualBox VM**](docs/setup-virtualbox-ubuntu.md) | A separate, disposable lab machine | Yes |
+
+All three run a free local model on your graphics card when you have one.
 
 ## License
 

@@ -28,6 +28,36 @@ step 4 refuses it. The model can be wrong and the workflow still holds.
 
 ## Run it (one command, everything configured)
 
+### On Windows — any PC, including a locked-down company laptop
+
+Double-click **`setup-windows.cmd`** in the `leapfrog` folder. Or, without
+downloading anything first, open **PowerShell** and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/hlerias/leapfrog/main/setup-windows.ps1 | iex
+```
+
+It walks you through everything and **never needs admin rights**: it installs
+[Ollama](https://ollama.com) and Python for your user only, picks a Qwen model
+that fits your machine, checks that the model really runs on your **graphics
+card** (and tells you if it can't), then runs the demo. It uses your company
+proxy automatically. If Ollama is blocked, it falls back to running the model
+inside Python (Hugging Face). Re-run it any time — finished steps are skipped.
+
+### In a VirtualBox VM — and still use your graphics card
+
+A VM can't use the computer's graphics card, so a model inside the VM runs on
+the CPU (slowly). The fix is to run the model **on Windows** and let the VM talk
+to it. You don't have to set that up by hand: run `./run.sh` in the VM and, if
+there's no model on Windows yet, it shows you the one line to paste into
+Windows PowerShell. The Windows script then asks *"where do you run the labs?"*
+— answer **1 (my VM)**. It sets up the model on the graphics card and switches
+on the VirtualBox setting that lets the VM reach it (you'll be asked to shut the
+VM down once). Start the VM, run `./run.sh` again, and it finds the model at
+`http://10.0.2.2:11434` by itself and confirms it's running on the GPU.
+
+### On Linux or macOS
+
 **Fresh machine?** `setup.sh` installs *everything* — system tools (python3,
 venv, pip, curl, git), Ollama, a local model, and the Python deps — then runs
 the demo:
@@ -48,7 +78,7 @@ cd demos/invoice-workflow
 ```
 
 `run.sh` is self-configuring: it creates a Python venv, installs **[Ollama](https://ollama.com)**
-if it isn't already there, pulls a small model (`llama3.2` by default), and runs
+if it isn't already there, pulls a small Qwen model (`qwen2.5:3b` with a GPU, `qwen2.5:1.5b` without), and runs
 the workflow against the four sample invoices. No API key, no cost. First run
 downloads the model; after that it's instant.
 
@@ -91,7 +121,7 @@ never needs root either.
 Low on RAM? Use a smaller model:
 
 ```bash
-LLM_MODEL=llama3.2:1b ./run.sh
+LLM_MODEL=qwen2.5:0.5b ./run.sh
 ```
 
 Already have a model server (Ollama, vLLM, LM Studio, a hosted provider)? Skip
@@ -99,7 +129,7 @@ Already have a model server (Ollama, vLLM, LM Studio, a hosted provider)? Skip
 
 ```bash
 pip install -r requirements.txt
-export LLM_BASE_URL=http://localhost:11434/v1 LLM_API_KEY=ollama LLM_MODEL=llama3.2
+export LLM_BASE_URL=http://localhost:11434/v1 LLM_API_KEY=ollama LLM_MODEL=qwen2.5:3b
 python invoice_workflow.py
 ```
 
@@ -173,7 +203,7 @@ the point is watching your own code go from BLOCKED to SHIP.
 | `your_turn_3.py` | Exercise 3: write a stateful check — duplicate detection (auto-graded) |
 | `your_turn_4.py` | Exercise 4: write the eval gate that ships or blocks the pipeline (auto-graded) |
 | `setup.sh` | Fresh-machine installer: system tools, then hands off to `run.sh` |
-| `run.sh` | One-command bootstrap (Ollama backend): env + Ollama + model + run |
+| `run.sh` | One-command bootstrap (Ollama backend): finds the host's model from a VM, else env + Ollama + model + run |
 | `run_local.sh` | Corporate-proof runner (Hugging Face transformers, no Ollama/sudo) |
 | `requirements-transformers.txt` | Deps for the transformers backend (`torch` + `transformers`) |
 | `invoice_workflow.py` | The four-step pipeline, ~180 lines, commented |
@@ -198,7 +228,8 @@ Two checks, both offline:
 
 | Env var | Default | Meaning |
 |---------|---------|---------|
-| `LLM_MODEL` | `llama3.2` | model tag to pull and use |
+| `LLM_MODEL` | `qwen2.5:3b` | model tag to pull and use |
 | `LLM_BASE_URL` | `http://localhost:11434/v1` | any OpenAI-compatible endpoint |
 | `LLM_API_KEY` | `ollama` | key (Ollama ignores it) |
+| `LLM_TIMEOUT` | `300` | seconds to wait for one model answer (raise it on a slow CPU) |
 | `APPROVAL_THRESHOLD` | `1000` | amount above which an invoice needs approval |

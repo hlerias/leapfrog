@@ -1,0 +1,5 @@
+# Windows scripts must keep Windows line endings, even when edited on Linux/macOS
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Shell scripts must keep Unix line endings, even when cloned on Windows
+*.sh text eol=lf

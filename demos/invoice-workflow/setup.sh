@@ -5,7 +5,7 @@
 # Installs EVERYTHING the demo needs, then runs it:
 #   1. system tools   (python3, venv, pip, curl, git)
 #   2. Ollama         (a local model runner — no API key, no cost)
-#   3. a small model  (llama3.2 by default — this is the big download)
+#   3. a small model  (Qwen 2.5 by default — this is the big download)
 #   4. Python deps    (into an isolated .venv)
 #   5. runs the workflow against the sample invoices
 #
@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-MODEL="${LLM_MODEL:-llama3.2}"
+MODEL="${LLM_MODEL:-qwen2.5:3b}"
 
 # --- branded banner --------------------------------------------------------
 printf "\033[2m%s\033[0m\n" "────────────────────────────────────────────────────────────"
@@ -48,13 +48,13 @@ install_prereqs() {
   # Linux — pick the package manager
   if need apt-get; then
     $SUDO apt-get update -y
-    $SUDO apt-get install -y python3 python3-venv python3-pip curl git
+    $SUDO apt-get install -y python3 python3-venv python3-pip curl git zstd
   elif need dnf; then
-    $SUDO dnf install -y python3 python3-pip curl git
+    $SUDO dnf install -y python3 python3-pip curl git zstd
   elif need pacman; then
-    $SUDO pacman -Sy --noconfirm python python-pip curl git
+    $SUDO pacman -Sy --noconfirm python python-pip curl git zstd
   elif need zypper; then
-    $SUDO zypper install -y python3 python3-venv python3-pip curl git
+    $SUDO zypper install -y python3 python3-venv python3-pip curl git zstd
   else
     echo "Could not detect your package manager. Please install manually:" >&2
     echo "  python3, python3-venv, python3-pip, curl, git" >&2

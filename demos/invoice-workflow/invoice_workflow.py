@@ -34,8 +34,12 @@ import sys
 BACKEND = os.environ.get("LLM_BACKEND", "ollama")     # "ollama" | "transformers"
 BASE_URL = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
 API_KEY = os.environ.get("LLM_API_KEY", "ollama")
-MODEL = os.environ.get("LLM_MODEL", "llama3.2")
+MODEL = os.environ.get("LLM_MODEL", "qwen2.5:3b")
 HF_MODEL = os.environ.get("HF_MODEL", "Qwen/Qwen2.5-0.5B-Instruct")  # transformers backend
+try:  # seconds to wait for one model answer; a model on a CPU can be slow
+    TIMEOUT = max(1.0, float(os.environ.get("LLM_TIMEOUT", "300")))
+except ValueError:
+    TIMEOUT = 300.0
 
 APPROVAL_THRESHOLD = float(os.environ.get("APPROVAL_THRESHOLD", "1000"))  # EUR
 TOLERANCE = 0.01  # rounding slack when checking that the numbers add up
@@ -93,12 +97,17 @@ def _chat(msgs):
             headers={"Authorization": f"Bearer {API_KEY}"},
             json={"model": MODEL, "messages": msgs,
                   "response_format": {"type": "json_object"}, "temperature": 0},
-            timeout=120,
+            timeout=TIMEOUT,
         )
         r.raise_for_status()
+    except requests.exceptions.Timeout:
+        raise ValueError(f"the model took longer than {TIMEOUT:g}s to answer — it is probably "
+                         f"running on the CPU. Try a smaller model (LLM_MODEL=qwen2.5:1.5b) "
+                         f"or wait longer (LLM_TIMEOUT=600)")
     except requests.exceptions.ConnectionError:
+        setup = "setup-windows.cmd" if os.name == "nt" else "./run.sh"
         raise ValueError(f"no model reachable at {BASE_URL} — is Ollama running? "
-                         f"(try ./run.sh, or python invoice_workflow.py --offline)")
+                         f"(try {setup}, or python invoice_workflow.py --offline)")
     except requests.exceptions.RequestException as e:
         raise ValueError(f"model request failed: {e}")
     return r.json()["choices"][0]["message"]["content"]
@@ -427,6 +436,8 @@ def main():
         print("no invoices found", file=sys.stderr)
         return 2
 
+    if os.name == "nt":
+        os.system("")   # switches on colour (ANSI) support in the classic Windows console
     banner()
     if args.offline:
         mode = "OFFLINE (canned extractions, no model)"
